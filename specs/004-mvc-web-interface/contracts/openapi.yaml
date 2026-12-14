@@ -1,0 +1,169 @@
+openapi: 3.1.0
+info:
+  title: API онлайн-школи мов
+  version: 1.0.0
+  description: JSON API для перегляду та зміни занять курсу.
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/languageschool:
+    get:
+      operationId: listLessons
+      summary: Отримати заняття курсу
+      responses:
+        "200":
+          description: Список занять; порожній список є успішною відповіддю.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [lessons]
+                properties:
+                  lessons:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Lesson"
+        "500":
+          $ref: "#/components/responses/ServerFailure"
+    post:
+      operationId: addLesson
+      summary: Додати заняття
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LessonInput"
+      responses:
+        "201":
+          description: Заняття створено.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LessonSuccess"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/CourseUnavailable"
+        "500":
+          $ref: "#/components/responses/ServerFailure"
+  /api/languageschool/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Додатний ідентифікатор заняття.
+        schema:
+          type: integer
+          minimum: 1
+    put:
+      operationId: updateLesson
+      summary: Змінити тему заняття
+      description: Ідентифікатор заняття незмінний; якщо id передано в тілі, він має збігатися з id маршруту.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LessonInput"
+      responses:
+        "200":
+          description: Заняття оновлено.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LessonSuccess"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/CourseUnavailable"
+        "500":
+          $ref: "#/components/responses/ServerFailure"
+    delete:
+      operationId: deleteLesson
+      summary: Видалити заняття
+      description: Видаляє лише вказаний запис заняття.
+      responses:
+        "200":
+          description: Заняття видалено.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/CourseUnavailable"
+        "500":
+          $ref: "#/components/responses/ServerFailure"
+components:
+  schemas:
+    Lesson:
+      type: object
+      required: [id, topic]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          readOnly: true
+        topic:
+          type: string
+          minLength: 1
+          description: Не може бути порожньою або складатися лише з пробілів.
+    LessonInput:
+      type: object
+      required: [id, topic]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          description: Для PUT має дорівнювати ідентифікатору з маршруту.
+        topic:
+          type: string
+          minLength: 1
+          description: Не може бути порожньою або складатися лише з пробілів.
+    LessonSuccess:
+      type: object
+      required: [message, lesson]
+      properties:
+        message:
+          type: string
+          description: Українське повідомлення про успішну операцію.
+        lesson:
+          $ref: "#/components/schemas/Lesson"
+    Message:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          description: Українське повідомлення про результат або причину відмови.
+  responses:
+    BadRequest:
+      description: Некоректний JSON, порушення правил даних або невалідний id маршруту.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Message"
+    NotFound:
+      description: Заняття з указаним id не знайдено.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Message"
+    CourseUnavailable:
+      description: Курс не створено; зміна даних заборонена.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Message"
+    ServerFailure:
+      description: Внутрішня помилка збереження або читання; повідомлення не розкриває деталей SQL.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Message"
