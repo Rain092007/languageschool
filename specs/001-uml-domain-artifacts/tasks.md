@@ -129,4 +129,4 @@
 
 ## Phase 8: Convergence
 
-- [ ] T015 Перевірити всі чотири діаграми сумісним PlantUML/Mermaid-парсером і виправити можливі помилки синтаксису per SC-003 (partial)
+- [X] T015 Перевірити всі чотири діаграми сумісним PlantUML/Mermaid-парсером і виправити можливі помилки синтаксису per SC-003. `mmdc` успішно перевірив `class.mmd`, `sequence.mmd` і `state.mmd` (SVG у системному TEMP); PlantUML-сервер повернув HTTP 200 для `usecase.puml`, SVG без Syntax Error. Виправлення синтаксису не знадобилися.
