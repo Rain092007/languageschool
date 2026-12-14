@@ -56,8 +56,6 @@ classDiagram
             +deleteLesson(id): boolean
             +saveLessons(lessons): void
         }
-        Course *-- "0..*" Lesson : композиція
-        Course ..> LessonPersistence : інверсія залежностей
     }
 
     namespace infrastructure {
@@ -80,12 +78,6 @@ classDiagram
         class LanguageSchoolModule
         class LanguageSchoolApp
         class SQLiteDatabase["SQLite: lessons"]
-        JavalinLanguageSchoolWebServer ..|> LanguageSchoolWebServer : реалізація
-        SQLiteLessonPersistence ..|> LessonPersistence : реалізація
-        SQLiteLessonPersistence --> SQLiteDatabase : JDBC
-        LanguageSchoolModule ..> LanguageSchoolWebServer : Guice binding
-        LanguageSchoolModule ..> LessonPersistence : Guice binding
-        LanguageSchoolApp ..> LanguageSchoolModule : створює Injector
     }
 
     class Browser["Вебсторінка"]
@@ -94,3 +86,12 @@ classDiagram
     LanguageSchoolController --> Course : викликає модель
     LanguageSchoolController --> LanguageSchoolWebView : перетворює результат
     LanguageSchoolWebView --> LanguageSchoolWebServer : код і тіло відповіді
+
+    Course *-- "0..*" Lesson : композиція
+    Course ..> LessonPersistence : інверсія залежностей
+    JavalinLanguageSchoolWebServer ..|> LanguageSchoolWebServer : реалізація
+    SQLiteLessonPersistence ..|> LessonPersistence : реалізація
+    SQLiteLessonPersistence --> SQLiteDatabase : JDBC
+    LanguageSchoolModule ..> LanguageSchoolWebServer : Guice binding
+    LanguageSchoolModule ..> LessonPersistence : Guice binding
+    LanguageSchoolApp ..> LanguageSchoolModule : створює Injector
