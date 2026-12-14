@@ -1,0 +1,9 @@
+/out/
+*.class
+*.log
+.env*
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.idea/

@@ -1,14 +1,16 @@
 classDiagram
     class Participant["Учасник школи"] {
         <<abstract>>
-        +name: String
-        +Participant()
+        #name: String
+        #Participant(name: String)
         +getRoleName(): String*
         +getDisplayName(): String
     }
 
     class Learner["Слухач"] {
+        -level: String
         +Learner()
+        +Learner(name: String)
         +takeInitialLevelTest(): void
         +takeFinalLevelTest(): void
         +getLevel(): String
@@ -17,7 +19,9 @@ classDiagram
     }
 
     class Teacher["Викладач"] {
+        -level: String
         +Teacher()
+        +Teacher(name: String)
         +conductLesson(lesson: Lesson): void
         +checkHomework(): void
         +getLevel(): String
@@ -26,8 +30,13 @@ classDiagram
     }
 
     class Methodologist["Методист"] {
+        -level: String
+        -course: Course
         +Methodologist()
+        +Methodologist(course: Course)
+        +Methodologist(name: String, course: Course)
         +formGroupByLevel(learner: Learner): void
+        +setCourse(course: Course): void
         +getLevel(): String
         +setLevel(level: String): void
         +getRoleName(): String
@@ -40,16 +49,25 @@ classDiagram
     }
 
     class Course["Курс"] {
-        +title: String
-        +level: String
+        -title: String
+        -level: String
+        -lessons: List<Lesson>
+        -learners: List<Learner>
         +Course()
+        +Course(title: String, level: String)
         +addLesson(lesson: Lesson): void
         +addLearner(learner: Learner): void
+        +getTitle(): String
+        +getLevel(): String
+        +getLessons(): List<Lesson>
+        +getLearners(): List<Learner>
     }
 
     class Lesson["Заняття"] {
-        +topic: String
+        -topic: String
+        -videoConferenceService: VideoConferenceService
         +Lesson(service: VideoConferenceService)
+        +Lesson(topic: String, service: VideoConferenceService)
         +setVideoConferenceService(service: VideoConferenceService): void
         +conduct(): void
     }
@@ -58,6 +76,10 @@ classDiagram
         +VideoConferenceService()
         +startConference(): void
         +startConference(message: String): void
+    }
+
+    class LanguageSchoolApp["Застосунок онлайн-школи"] {
+        +main(args: String[]): void
     }
 
     Learner --|> Participant : успадкування
@@ -72,6 +94,12 @@ classDiagram
     Methodologist --> Course : формує групу на курсі
     Teacher --> Lesson : проводить
     Lesson ..> VideoConferenceService : залежність через constructor/setter
+    LanguageSchoolApp ..> Learner : створює
+    LanguageSchoolApp ..> Course : створює
+    LanguageSchoolApp ..> Methodologist : координує
+    LanguageSchoolApp ..> Teacher : координує
+    LanguageSchoolApp ..> VideoConferenceService : створює
+    LanguageSchoolApp ..> Lesson : додає до курсу
 
     note for Participant "getDisplayName(): String — фінальний метод (final). getRoleName(): String* — абстрактний метод; ролі його перевизначають."
     note for ILanguageLevel "getLevel() і setLevel(level) реалізують Learner, Teacher та Methodologist."
