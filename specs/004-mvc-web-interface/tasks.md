@@ -1,231 +1,231 @@
-# Tasks: MVC-вебінтерфейс онлайн-школи мов
+# Завдання: MVC-вебінтерфейс онлайн-школи мов
 
-**Input**: Design documents from `/specs/004-mvc-web-interface/`
+**Вхідні дані**: Проєктні документи з `/specs/004-mvc-web-interface/`
 
-**Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
+**Передумови**: plan.md (обов’язковий), spec.md (обов’язковий для історій користувача), research.md, data-model.md, contracts/
 
-**Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
+**Організація**: Завдання згруповано за історіями користувача для незалежної реалізації та перевірки кожної історії.
 
-## Phase 1: Setup (Shared Infrastructure)
+## Фаза 1: Підготовка (спільна інфраструктура)
 
-**Purpose**: Project initialization and dependency setup
+**Мета**: Ініціалізація проєкту та налаштування залежностей
 
-- [ ] T001 Add Javalin 6.x, Jackson Databind 2.x and compatible slf4j-simple 2.x dependencies to pom.xml
-- [ ] T002 Configure Maven execution for LanguageSchoolApp and JDK 21 in pom.xml
-- [ ] T003 Create static web resource structure in src/main/resources/public/ for index.html, script.js and style.css
-- [ ] T004 Keep the concrete task prompt in specs/004-mvc-web-interface/specify-prompt.md and verify it matches the approved task scope
-
----
-
-## Phase 2: Foundational (Blocking Prerequisites)
-
-**Purpose**: Core MVC, persistence and infrastructure required before any user story
-
-**CRITICAL**: No user story work can begin until this phase is complete
-
-- [ ] T005 Add the CRUD-neutral Lesson constructor and immutable id/topic access needed for HTTP payloads in src/main/java/Lesson.java
-- [ ] T006 Extend src/main/java/LessonPersistence.java with read, insert, update and delete operations while retaining saveLessons for compatibility
-- [ ] T007 Implement parameterized insert, update and delete operations plus transaction rollback in src/main/java/SQLiteLessonPersistence.java
-- [ ] T008 Replace the demo-only Course state operations with lesson CRUD, validation, persistence synchronization and Ukrainian failure results in src/main/java/Course.java
-- [ ] T009 Create src/main/java/LessonOperationResult.java to represent success/data or Ukrainian domain failure without HTTP status
-- [ ] T010 Create src/main/java/LanguageSchoolWebView.java to map operation results to neutral HTTP response codes and JSON data
-- [ ] T011 Create src/main/java/LanguageSchoolController.java to accept request data and invoke Course CRUD operations without SQL or web-framework APIs
-- [ ] T012 Create src/main/java/LanguageSchoolWebServer.java with framework-neutral start(controller, port) contract
-- [ ] T013 Create src/main/java/JavalinLanguageSchoolWebServer.java as the only Javalin/Jackson adapter and port 8080 route registrar
-- [ ] T014 Bind LessonPersistence, Course and LanguageSchoolWebServer implementations in src/main/java/LanguageSchoolModule.java
-- [ ] T015 Replace the console/static-page launch scenario with Guice startup that creates the B1 course and starts the web server in src/main/java/LanguageSchoolApp.java
-- [ ] T016 Add unit coverage for domain CRUD, immutable id behavior and persistence failures in src/test/java/CoursePersistenceTest.java and src/test/java/LessonTest.java
-- [ ] T017 [P] Add SQLite transaction and atomic CRUD coverage in src/test/java/SQLiteLessonPersistenceTest.java
-
-**Checkpoint**: Foundation ready - user story implementation can now begin
+- [X] T001 Додати до pom.xml залежності Javalin 6.x, Jackson Databind 2.x і сумісний slf4j-simple 2.x
+- [X] T002 Налаштувати в pom.xml запуск LanguageSchoolApp і JDK 21
+- [X] T003 Створити структуру статичних вебресурсів src/main/resources/public/ для index.html, script.js і style.css
+- [X] T004 Зберегти конкретизований промпт задачі у specs/004-mvc-web-interface/specify-prompt.md і перевірити відповідність погодженому обсягу
 
 ---
 
-## Phase 3: User Story 1 - Перегляд занять (Priority: P1) 🎯 MVP
+## Фаза 2: Основа (блокувальні передумови)
 
-**Goal**: Open the local page and load the actual lesson list from SQLite through GET
+**Мета**: Реалізувати MVC-основу, збереження даних та інфраструктуру до початку історій користувача
 
-**Independent Test**: After starting the app, GET /api/languageschool returns 200 and the page shows either the lesson table or "Занять ще немає"
+**ВАЖЛИВО**: Історії користувача не можна починати до завершення цієї фази
 
-### Tests for User Story 1
+- [X] T005 Додати до Lesson конструктор для CRUD і незмінний доступ до id/topic, потрібних HTTP-даним, у src/main/java/Lesson.java
+- [X] T006 Розширити src/main/java/LessonPersistence.java операціями читання, додавання, оновлення й видалення, зберігши saveLessons для сумісності
+- [X] T007 Реалізувати параметризовані додавання, оновлення й видалення та відкат транзакції у src/main/java/SQLiteLessonPersistence.java
+- [X] T008 Замінити демонстраційне керування станом Course на CRUD занять, перевірки, узгодження зі сховищем і українські причини відмови у src/main/java/Course.java
+- [X] T009 Створити src/main/java/LessonOperationResult.java для представлення успіху/даних або української причини відмови без HTTP-статусу
+- [X] T010 Створити src/main/java/LanguageSchoolWebView.java для зіставлення результатів операцій із нейтральними HTTP-кодами та JSON-даними
+- [X] T011 Створити src/main/java/LanguageSchoolController.java для приймання даних запиту й виклику CRUD Course без SQL і API вебфреймворку
+- [X] T012 Створити src/main/java/LanguageSchoolWebServer.java з незалежним від фреймворку контрактом start(controller, port)
+- [X] T013 Створити src/main/java/JavalinLanguageSchoolWebServer.java як єдиний адаптер Javalin/Jackson і реєстратор маршрутів на порту 8080
+- [X] T014 Прив’язати реалізації LessonPersistence, Course та LanguageSchoolWebServer у src/main/java/LanguageSchoolModule.java
+- [X] T015 Замінити консольний/статичний запуск на запуск через Guice, який створює курс B1 і вебсервер, у src/main/java/LanguageSchoolApp.java
+- [X] T016 Додати модульні тести CRUD предметної області, незмінності id і помилок сховища у CoursePersistenceTest.java та LessonTest.java
+- [X] T017 [P] Додати перевірки транзакцій SQLite та атомарного CRUD у src/test/java/SQLiteLessonPersistenceTest.java
 
-- [ ] T018 [P] [US1] Add route and static-resource tests for GET /api/languageschool and / in src/test/java/LanguageSchoolWebServerTest.java
-- [ ] T019 [P] [US1] Add view tests for empty and populated read results in src/test/java/LanguageSchoolWebViewTest.java
-
-### Implementation for User Story 1
-
-- [ ] T020 [US1] Implement Course reading and SQLite initialization/loading on startup in src/main/java/Course.java
-- [ ] T021 [US1] Implement GET /api/languageschool and static resource serving in src/main/java/JavalinLanguageSchoolWebServer.java
-- [ ] T022 [US1] Create the lesson table, empty-state text and messages container in src/main/resources/public/index.html
-- [ ] T023 [US1] Implement initial GET and table rendering only in src/main/resources/public/script.js
-- [ ] T024 [P] [US1] Add the minimalist black/white style with an accent and distinct delete button in src/main/resources/public/style.css
-
-**Checkpoint**: User Story 1 is independently functional and supplies the MVP
-
----
-
-## Phase 4: User Story 2 - Додавання заняття (Priority: P1)
-
-**Goal**: Create a lesson with valid id and topic and persist it in SQLite
-
-**Independent Test**: POST with valid data returns 201, and a subsequent GET and database restart retain the created lesson
-
-### Tests for User Story 2
-
-- [ ] T025 [P] [US2] Add model tests for required fields, duplicate id and successful add in src/test/java/CoursePersistenceTest.java
-- [ ] T026 [P] [US2] Add POST route and JSON validation tests in src/test/java/LanguageSchoolWebServerTest.java
-
-### Implementation for User Story 2
-
-- [ ] T027 [US2] Implement addLesson validation and persistence-before-memory update in src/main/java/Course.java
-- [ ] T028 [US2] Implement POST /api/languageschool JSON parsing and 201/400/409/500 mapping in src/main/java/JavalinLanguageSchoolWebServer.java
-- [ ] T029 [US2] Add the add form and POST submission handler in src/main/resources/public/index.html and src/main/resources/public/script.js
-- [ ] T030 [US2] Add success/error rendering for add responses in src/main/resources/public/script.js
-
-**Checkpoint**: User Stories 1 and 2 work independently and together
+**Контрольна точка**: основу завершено — можна починати реалізацію історій користувача
 
 ---
 
-## Phase 5: User Story 3 - Виправлення заняття (Priority: P2)
+## Фаза 3: Історія користувача 1 — Перегляд занять (пріоритет: P1) 🎯 MVP
 
-**Goal**: Update only the topic of an existing lesson without allowing id changes
+**Мета**: Відкрити локальну сторінку й отримати фактичний список занять із SQLite через GET
 
-**Independent Test**: PUT for a valid lesson returns 200 and preserves the lesson id after rereading; mismatched id and missing lesson return 400/404
+**Незалежна перевірка**: Після запуску застосунку GET /api/languageschool повертає 200, а сторінка показує таблицю занять або «Занять ще немає»
 
-### Tests for User Story 3
+### Тести історії користувача 1
 
-- [ ] T031 [P] [US3] Add model tests for topic validation, immutable id and missing lessons in src/test/java/CoursePersistenceTest.java
-- [ ] T032 [P] [US3] Add PUT route tests for matching id, mismatched id and missing lesson in src/test/java/LanguageSchoolWebServerTest.java
+- [X] T018 [P] [US1] Додати тести маршруту й статичних ресурсів для GET /api/languageschool і / у src/test/java/LanguageSchoolWebServerTest.java
+- [X] T019 [P] [US1] Додати тести вигляду для порожніх і заповнених результатів читання у src/test/java/LanguageSchoolWebViewTest.java
 
-### Implementation for User Story 3
+### Реалізація історії користувача 1
 
-- [ ] T033 [US3] Implement updateLesson in src/main/java/Course.java and parameterized update in src/main/java/SQLiteLessonPersistence.java
-- [ ] T034 [US3] Implement PUT /api/languageschool/{id} and route id/body validation in src/main/java/JavalinLanguageSchoolWebServer.java
-- [ ] T035 [US3] Add the edit form with a read-only id and topic field in src/main/resources/public/index.html
-- [ ] T036 [US3] Add edit loading, PUT submission and automatic reload after success in src/main/resources/public/script.js
+- [X] T020 [US1] Реалізувати читання Course та ініціалізацію/завантаження SQLite під час запуску у src/main/java/Course.java
+- [X] T021 [US1] Реалізувати GET /api/languageschool і роздачу статичних ресурсів у src/main/java/JavalinLanguageSchoolWebServer.java
+- [X] T022 [US1] Додати таблицю занять, текст порожнього стану й область повідомлень у src/main/resources/public/index.html
+- [X] T023 [US1] Реалізувати початковий GET і відображення таблиці у src/main/resources/public/script.js
+- [X] T024 [P] [US1] Додати мінімалістичний чорно-білий стиль з акцентом і виразною кнопкою видалення у src/main/resources/public/style.css
 
-**Checkpoint**: User Stories 1-3 are independently testable and persist agreed state
-
----
-
-## Phase 6: User Story 4 - Видалення заняття (Priority: P2)
-
-**Goal**: Delete exactly one selected lesson and return a clear result
-
-**Independent Test**: DELETE for an existing lesson returns 200 and removes only that SQLite row; repeating it returns 404
-
-### Tests for User Story 4
-
-- [ ] T037 [P] [US4] Add model tests for successful and repeated deletion in src/test/java/CoursePersistenceTest.java
-- [ ] T038 [P] [US4] Add DELETE route tests for existing and missing lesson ids in src/test/java/LanguageSchoolWebServerTest.java
-
-### Implementation for User Story 4
-
-- [ ] T039 [US4] Implement deleteLesson so only the selected row is removed and memory stays synchronized in src/main/java/Course.java
-- [ ] T040 [US4] Implement DELETE /api/languageschool/{id} and 200/404/409/500 mapping in src/main/java/JavalinLanguageSchoolWebServer.java
-- [ ] T041 [US4] Add visually distinct delete actions and confirmation handling in src/main/resources/public/index.html and src/main/resources/public/script.js
-- [ ] T042 [US4] Reload lessons after successful deletion and leave the table unchanged after server rejection in src/main/resources/public/script.js
-
-**Checkpoint**: The complete independent CRUD increment is ready for final validation
+**Контрольна точка**: історія 1 працює незалежно й забезпечує MVP
 
 ---
 
-## Phase 7: Polish & Cross-Cutting Concerns
+## Фаза 4: Історія користувача 2 — Додавання заняття (пріоритет: P1)
 
-**Purpose**: Documentation, diagrams, startup behavior and final validation
+**Мета**: Створити заняття з коректними id і topic та зберегти його у SQLite
 
-- [ ] T043 Add model-view-controller namespaces and read/change flows to docs/class.mmd and docs/sequence.mmd
-- [ ] T044 [P] Create infrastructure, service and database package/component relationships in docs/component.puml
-- [ ] T045 Replace console/static-page documentation with MVC startup, routes and verification in README.md
-- [ ] T046 Remove console scenario and static HTML generation calls from src/main/java/LanguageSchoolApp.java and ensure no change-state console input remains
-- [ ] T047 Add occupied-port handling and concise console termination behavior to src/main/java/JavalinLanguageSchoolWebServer.java and src/main/java/LanguageSchoolApp.java
-- [ ] T048 [P] Add static resource and server startup integration checks to src/test/java/LanguageSchoolWebServerTest.java
-- [ ] T049 Run mvn test and fix all model, persistence, controller, view and route regressions
-- [ ] T050 Run mvn package and validate the packaged Maven application
-- [ ] T051 Run the quickstart checks from specs/004-mvc-web-interface/quickstart.md on localhost:8080 and verify empty DB, CRUD, persistence and occupied port behavior
+**Незалежна перевірка**: POST із коректними даними повертає 201; наступний GET і перезапуск БД зберігають створене заняття
 
----
+### Тести історії користувача 2
 
-## Dependencies & Execution Order
+- [X] T025 [P] [US2] Додати тести моделі для обов’язкових полів, повторного id та успішного додавання у src/test/java/CoursePersistenceTest.java
+- [X] T026 [P] [US2] Додати тести маршруту POST і перевірки JSON у src/test/java/LanguageSchoolWebServerTest.java
 
-### Phase Dependencies
+### Реалізація історії користувача 2
 
-- **Setup (Phase 1)**: No dependencies - can start immediately
-- **Foundational (Phase 2)**: Depends on Setup completion - BLOCKS all user stories
-- **User Stories (Phase 3+)**: All depend on Foundational phase completion
-- **Polish (Final Phase)**: Depends on all desired user stories being complete
+- [X] T027 [US2] Реалізувати перевірки addLesson і збереження до оновлення стану в пам’яті у src/main/java/Course.java
+- [X] T028 [US2] Реалізувати розбір JSON для POST /api/languageschool та зіставлення 201/400/409/500 у src/main/java/JavalinLanguageSchoolWebServer.java
+- [X] T029 [US2] Додати форму та обробник POST у src/main/resources/public/index.html і src/main/resources/public/script.js
+- [X] T030 [US2] Додати відображення успіху/помилки відповіді додавання у src/main/resources/public/script.js
 
-### User Story Dependencies
-
-- **US1 (P1)**: Can start after Foundational - No dependency on US2-US4
-- **US2 (P1)**: Can start after Foundational - Integrates with US1 view but must be independently testable
-- **US3 (P2)**: Can start after Foundational - Integrates with shared read/list behavior
-- **US4 (P2)**: Can start after Foundational - Integrates with shared read/list behavior
-
-### Within Each User Story
-
-- Tests are written before implementation and must fail before implementation
-- Domain/model tasks before controller and route integration
-- Controller/view tasks before web route and static UI integration
-- Each story must pass its independent test before moving to the next
+**Контрольна точка**: історії 1 і 2 працюють окремо та разом
 
 ---
 
-## Parallel Opportunities
+## Фаза 5: Історія користувача 3 — Виправлення заняття (пріоритет: P2)
 
-- T002-T003 can proceed in parallel after dependency versions are selected
-- T016 and T017 can proceed in parallel in different test files
-- US1 route/static test and view test (T018-T019) can run in parallel
-- US1 style (T024) is independent of route implementation and can run in parallel
-- US2 tests T025-T026 can run in parallel
-- US3 tests T031-T032 can run in parallel
-- US4 tests T037-T038 can run in parallel
-- User stories US1-US4 can proceed concurrently after Phase 2 by separate implementers
-- Documentation and static integration tasks T043-T049 have few file conflicts and may run in parallel
+**Мета**: Змінювати лише тему наявного заняття, не дозволяючи змінити id
+
+**Незалежна перевірка**: PUT для наявного заняття повертає 200 і зберігає id після повторного читання; невідповідний id і відсутнє заняття повертають 400/404
+
+### Тести історії користувача 3
+
+- [X] T031 [P] [US3] Додати тести моделі для перевірки теми, незмінності id та відсутніх занять у src/test/java/CoursePersistenceTest.java
+- [X] T032 [P] [US3] Додати тести маршруту PUT для відповідного/невідповідного id та відсутнього заняття у src/test/java/LanguageSchoolWebServerTest.java
+
+### Реалізація історії користувача 3
+
+- [X] T033 [US3] Реалізувати updateLesson у src/main/java/Course.java та параметризоване оновлення у src/main/java/SQLiteLessonPersistence.java
+- [X] T034 [US3] Реалізувати PUT /api/languageschool/{id} і перевірку id маршруту/тіла у src/main/java/JavalinLanguageSchoolWebServer.java
+- [X] T035 [US3] Додати форму редагування з полем id лише для читання та полем теми у src/main/resources/public/index.html
+- [X] T036 [US3] Додати завантаження даних для редагування, PUT і автоматичне перечитування після успіху у src/main/resources/public/script.js
+
+**Контрольна точка**: історії 1–3 можна перевіряти окремо; погоджений стан зберігається
 
 ---
 
-## Parallel Example: User Story 1
+## Фаза 6: Історія користувача 4 — Видалення заняття (пріоритет: P2)
+
+**Мета**: Видаляти лише вибране заняття та повертати зрозумілий результат
+
+**Незалежна перевірка**: DELETE наявного заняття повертає 200 і видаляє лише відповідний рядок SQLite; повторний запит повертає 404
+
+### Тести історії користувача 4
+
+- [X] T037 [P] [US4] Додати тести моделі для успішного та повторного видалення у src/test/java/CoursePersistenceTest.java
+- [X] T038 [P] [US4] Додати тести маршруту DELETE для наявних і відсутніх id заняття у src/test/java/LanguageSchoolWebServerTest.java
+
+### Реалізація історії користувача 4
+
+- [X] T039 [US4] Реалізувати deleteLesson так, щоб видалявся лише вибраний рядок, а пам’ять залишалася узгодженою, у src/main/java/Course.java
+- [X] T040 [US4] Реалізувати DELETE /api/languageschool/{id} і зіставлення 200/404/409/500 у src/main/java/JavalinLanguageSchoolWebServer.java
+- [X] T041 [US4] Додати виразні дії видалення й підтвердження у src/main/resources/public/index.html та src/main/resources/public/script.js
+- [X] T042 [US4] Перечитувати заняття після успішного видалення та не змінювати таблицю після відмови сервера у src/main/resources/public/script.js
+
+**Контрольна точка**: повний незалежний CRUD готовий до фінальної перевірки
+
+---
+
+## Фаза 7: Завершення та наскрізні вимоги
+
+**Мета**: Документація, діаграми, поведінка запуску та фінальна перевірка
+
+- [X] T043 Додати простори MVC та потоки читання/зміни до docs/class.mmd і docs/sequence.mmd
+- [X] T044 [P] Створити зв’язки інфраструктури, сервісів і БД у docs/component.puml
+- [X] T045 Замінити документацію про консоль/статичну сторінку на MVC-запуск, маршрути й перевірки у README.md
+- [X] T046 Видалити консольний сценарій і генерацію статичного HTML з src/main/java/LanguageSchoolApp.java; переконатися, що немає консольного введення для зміни стану
+- [X] T047 Додати обробку зайнятого порту й коротке повідомлення про завершення у JavalinLanguageSchoolWebServer.java та LanguageSchoolApp.java
+- [X] T048 [P] Додати інтеграційні перевірки статичних ресурсів і запуску сервера у src/test/java/LanguageSchoolWebServerTest.java
+- [X] T049 Запустити mvn test і виправити регресії моделі, сховища, контролера, вигляду та маршрутів
+- [X] T050 Запустити mvn package і перевірити Maven-застосунок у пакеті
+- [X] T051 Виконати перевірки зі specs/004-mvc-web-interface/quickstart.md на localhost:8080: порожня БД, CRUD, персистентність і поведінка зайнятого порту
+
+---
+
+## Залежності та порядок виконання
+
+### Залежності фаз
+
+- **Підготовка (фаза 1)**: залежностей немає — можна починати одразу
+- **Основа (фаза 2)**: залежить від підготовки й блокує всі історії користувача
+- **Історії користувача (фази 3+)**: залежать від завершення основи
+- **Завершення (остання фаза)**: залежить від завершення всіх потрібних історій користувача
+
+### Залежності історій користувача
+
+- **US1 (P1)**: починається після основи; не залежить від US2–US4
+- **US2 (P1)**: починається після основи; інтегрується з виглядом US1, але має перевірятися окремо
+- **US3 (P2)**: починається після основи; використовує спільне читання/список
+- **US4 (P2)**: починається після основи; використовує спільне читання/список
+
+### Усередині кожної історії користувача
+
+- Тести пишуться перед реалізацією та мають спочатку падати
+- Завдання предметної моделі виконуються до інтеграції контролера й маршрутів
+- Завдання контролера/вигляду виконуються до інтеграції вебмаршрутів і статичного інтерфейсу
+- Незалежна перевірка кожної історії має пройти перед переходом до наступної
+
+---
+
+## Можливості паралельної роботи
+
+- T002–T003 можна виконувати паралельно після вибору версій залежностей
+- T016 і T017 можна виконувати паралельно в різних тестових файлах
+- Тести маршруту/ресурсів і вигляду US1 (T018–T019) можна виконувати паралельно
+- Стиль US1 (T024) незалежний від реалізації маршрутів і може виконуватися паралельно
+- Тести US2 (T025–T026) можна виконувати паралельно
+- Тести US3 (T031–T032) можна виконувати паралельно
+- Тести US4 (T037–T038) можна виконувати паралельно
+- Після фази 2 різні виконавці можуть паралельно реалізовувати US1–US4
+- Документація й завдання статичної інтеграції T043–T049 мають мало конфліктів файлів і можуть виконуватися паралельно
+
+---
+
+## Приклад паралельної роботи: історія користувача 1
 
 ```text
-Task: "T018 [P] [US1] Add route and static-resource tests"
-Task: "T019 [P] [US1] Add view tests for empty and populated read results"
-Task: "T024 [P] [US1] Add the minimalist style"
+Завдання: «T018 [P] [US1] Додати тести маршруту й статичних ресурсів»
+Завдання: «T019 [P] [US1] Додати тести вигляду для порожніх і заповнених результатів»
+Завдання: «T024 [P] [US1] Додати мінімалістичний стиль»
 ```
 
 ---
 
-## Implementation Strategy
+## Стратегія реалізації
 
-### MVP First (User Story 1 Only)
+### Спочатку MVP (лише історія користувача 1)
 
-1. Complete Phase 1: Setup
-2. Complete Phase 2: Foundational
-3. Complete Phase 3: User Story 1
-4. STOP and VALIDATE: start localhost:8080 and verify empty DB or actual SQLite rows
+1. Завершити фазу 1: підготовка
+2. Завершити фазу 2: основа
+3. Завершити фазу 3: історія користувача 1
+4. ЗУПИНИТИСЯ Й ПЕРЕВІРИТИ: запустити localhost:8080 та перевірити порожню БД або фактичні рядки SQLite
 
-### Incremental Delivery
+### Поетапна реалізація
 
-1. Setup + Foundational -> MVC and persistence foundation ready
-2. Add US1 -> Validate read-only MVP
-3. Add US2 -> Validate create flow
-4. Add US3 -> Validate update flow
-5. Add US4 -> Validate delete flow and final CRUD behavior
+1. Підготовка + основа → готові MVC та збереження
+2. Додати US1 → перевірити MVP читання
+3. Додати US2 → перевірити додавання
+4. Додати US3 → перевірити виправлення
+5. Додати US4 → перевірити видалення та повний CRUD
 
-### Parallel Team Strategy
+### Стратегія паралельної команди
 
-1. Team completes Setup and Foundational together
-2. Developer A: US1 read/page
-3. Developer B: US2 create
-4. Developer C: US3 update
-5. Developer D: US4 delete
-6. Complete documentation and cross-cutting validation together
+1. Команда разом завершує підготовку й основу
+2. Розробник A: читання/сторінка US1
+3. Розробник B: додавання US2
+4. Розробник C: виправлення US3
+5. Розробник D: видалення US4
+6. Разом завершити документацію та наскрізну перевірку
 
 ---
 
-## Notes
+## Примітки
 
-- [P] tasks = different files and no dependency on incomplete tasks
-- [Story] label appears only in user story phases
-- Every task in this file starts with a checkbox and sequential task ID
-- Exact file paths are included for setup, foundation, user stories and polish
+- Завдання [P] стосуються різних файлів і не залежать від незавершених завдань
+- Позначка [US] використовується лише у фазах історій користувача
+- Кожне завдання починається з прапорця та послідовного ідентифікатора
+- Для підготовки, основи, історій і завершення наведені точні шляхи файлів

@@ -13,7 +13,7 @@ class LessonTest {
 
     @Test
     void exposesIdAndTopicWithoutChangingConferenceBehavior() {
-        Lesson lesson = new Lesson(7, "Тема заняття", null);
+        Lesson lesson = new Lesson(7, "Тема заняття");
 
         assertEquals(7, lesson.getId());
         assertEquals("Тема заняття", lesson.getTopic());

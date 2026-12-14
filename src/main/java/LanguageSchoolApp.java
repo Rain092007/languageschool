@@ -1,4 +1,4 @@
-import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -9,54 +9,37 @@ import com.google.inject.Injector;
 import com.google.inject.ProvisionException;
 
 public class LanguageSchoolApp {
+    private static final int PORT = 8080;
+
     public static void main(String[] args) {
-        try (Connection connection = DriverManager.getConnection("jdbc:sqlite:target/languageschool.db")) {
-            runScenario(connection);
-        } catch (LessonPersistenceException exception) {
-            System.err.println(exception.getMessage());
+        Connection connection = null;
+        try {
+            Files.createDirectories(Path.of("target"));
+            connection = DriverManager.getConnection("jdbc:sqlite:target/languageschool.db");
+            Injector injector = Guice.createInjector(new LanguageSchoolModule(connection));
+            Course course = injector.getInstance(Course.class);
+            LanguageSchoolWebServer webServer = injector.getInstance(LanguageSchoolWebServer.class);
+            LanguageSchoolWebView webView = new LanguageSchoolWebView();
+            LanguageSchoolController controller = new LanguageSchoolController(course, webView);
+            webServer.start(controller, PORT);
+            System.out.println("Вебсервер онлайн-школи запущено: http://localhost:" + PORT + "/");
         } catch (ProvisionException exception) {
-            System.err.println(findPersistenceError(exception).getMessage());
-        } catch (IOException exception) {
-            System.err.println("Не вдалося створити або опублікувати сторінку занять: " + exception.getMessage());
+            System.err.println("Не вдалося запустити вебзастосунок: " + findPersistenceError(exception).getMessage());
+            closeConnection(connection);
         } catch (SQLException exception) {
-            System.err.println("Не вдалося підключитися до локальної бази даних занять: " + exception.getMessage());
+            System.err.println("Не вдалося підключитися до локальної бази даних занять.");
+            closeConnection(connection);
+        } catch (RuntimeException exception) {
+            if (causedByBindException(exception)) {
+                System.err.println("Порт " + PORT + " зайнятий. Завершення роботи вебзастосунку.");
+            } else {
+                System.err.println("Не вдалося запустити вебсервер: " + exception.getMessage());
+            }
+            closeConnection(connection);
+        } catch (Exception exception) {
+            System.err.println("Не вдалося запустити вебзастосунок: " + exception.getMessage());
+            closeConnection(connection);
         }
-    }
-
-    private static void runScenario(Connection connection) throws IOException {
-        Injector injector = Guice.createInjector(new LanguageSchoolModule(connection));
-        Course course = injector.getInstance(Course.class);
-        LessonPersistence lessonPersistence = injector.getInstance(LessonPersistence.class);
-        Learner learner = new Learner("Олена");
-        Methodologist methodologist = new Methodologist(course);
-        Teacher teacher = new Teacher();
-        VideoConferenceService videoConferenceService = new VideoConferenceService();
-        Lesson lesson = new Lesson(1, "Знайомство та привітання", videoConferenceService);
-
-        course.addLesson(lesson);
-
-        System.out.println("Етап 1: Початкове тестування");
-        learner.takeInitialLevelTest();
-
-        System.out.println("Етап 2: Формування групи");
-        methodologist.formGroupByLevel(learner);
-
-        System.out.println("Етап 3: Проведення заняття");
-        teacher.conductLesson(course.getLessons().get(0));
-
-        System.out.println("Етап 4: Перевірка домашнього завдання");
-        teacher.checkHomework();
-
-        System.out.println("Етап 5: Підсумкове тестування");
-        learner.takeFinalLevelTest();
-
-        System.out.println("Етап 6: Збереження та читання занять");
-        course.saveLessons();
-        var savedLessons = lessonPersistence.findAllLessons();
-        System.out.println("Кількість прочитаних занять: " + savedLessons.size());
-
-        new StaticLessonsPage(Path.of("target", "lessons.html")).publish(savedLessons);
-        System.out.println("Сторінку занять створено: target/lessons.html");
     }
 
     private static LessonPersistenceException findPersistenceError(ProvisionException exception) {
@@ -69,5 +52,26 @@ public class LanguageSchoolApp {
         }
         return new LessonPersistenceException(
                 "Не вдалося налаштувати збереження занять через Guice.", exception);
+    }
+
+    private static boolean causedByBindException(Throwable exception) {
+        Throwable cause = exception;
+        while (cause != null) {
+            if (cause instanceof java.net.BindException) {
+                return true;
+            }
+            cause = cause.getCause();
+        }
+        return false;
+    }
+
+    private static void closeConnection(Connection connection) {
+        if (connection != null) {
+            try {
+                connection.close();
+            } catch (SQLException exception) {
+                System.err.println("Не вдалося закрити з’єднання з локальною базою даних.");
+            }
+        }
     }
 }

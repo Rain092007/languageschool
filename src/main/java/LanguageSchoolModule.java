@@ -13,6 +13,8 @@ public class LanguageSchoolModule extends AbstractModule {
     @Override
     protected void configure() {
         bind(Connection.class).toInstance(connection);
+        bind(Course.class);
         bind(LessonPersistence.class).to(SQLiteLessonPersistence.class).in(Scopes.SINGLETON);
+        bind(LanguageSchoolWebServer.class).to(JavalinLanguageSchoolWebServer.class).in(Scopes.SINGLETON);
     }
 }

@@ -96,11 +96,84 @@ public class SQLiteLessonPersistence implements LessonPersistence {
         try (Statement statement = connection.createStatement();
              ResultSet results = statement.executeQuery("SELECT id, topic FROM lessons ORDER BY id")) {
             while (results.next()) {
-                lessons.add(new Lesson(results.getInt("id"), results.getString("topic"), null));
+                lessons.add(new Lesson(results.getInt("id"), results.getString("topic")));
             }
         } catch (SQLException exception) {
             throw new LessonPersistenceException("Не вдалося прочитати заняття з локальної бази даних.", exception);
         }
         return List.copyOf(lessons);
+    }
+
+    @Override
+    public synchronized void insertLesson(Lesson lesson) {
+        if (lesson == null) {
+            throw new IllegalArgumentException("Заняття не може бути порожнім.");
+        }
+        executeChange("INSERT INTO lessons (id, topic) VALUES (?, ?)", statement -> {
+            statement.setInt(1, lesson.getId());
+            statement.setString(2, lesson.getTopic());
+        }, "Не вдалося додати заняття до локальної бази даних.");
+    }
+
+    @Override
+    public synchronized boolean updateLesson(int id, String topic) {
+        return executeChange("UPDATE lessons SET topic = ? WHERE id = ?", statement -> {
+            statement.setString(1, topic);
+            statement.setInt(2, id);
+        }, "Не вдалося оновити заняття в локальній базі даних.") > 0;
+    }
+
+    @Override
+    public synchronized boolean deleteLesson(int id) {
+        return executeChange("DELETE FROM lessons WHERE id = ?", statement ->
+                statement.setInt(1, id),
+                "Не вдалося видалити заняття з локальної бази даних.") > 0;
+    }
+
+    private int executeChange(
+            String sql,
+            StatementBinder binder,
+            String failureMessage) {
+        boolean originalAutoCommit;
+        try {
+            originalAutoCommit = connection.getAutoCommit();
+            connection.setAutoCommit(false);
+        } catch (SQLException exception) {
+            throw new LessonPersistenceException("Не вдалося розпочати транзакцію зміни заняття.", exception);
+        }
+
+        LessonPersistenceException failure = null;
+        int affectedRows = 0;
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            binder.bind(statement);
+            affectedRows = statement.executeUpdate();
+            connection.commit();
+        } catch (SQLException exception) {
+            try {
+                connection.rollback();
+            } catch (SQLException rollbackException) {
+                exception.addSuppressed(rollbackException);
+            }
+            failure = new LessonPersistenceException(failureMessage, exception);
+        }
+
+        try {
+            connection.setAutoCommit(originalAutoCommit);
+        } catch (SQLException exception) {
+            if (failure == null) {
+                failure = new LessonPersistenceException("Не вдалося завершити транзакцію зміни заняття.", exception);
+            } else {
+                failure.addSuppressed(exception);
+            }
+        }
+        if (failure != null) {
+            throw failure;
+        }
+        return affectedRows;
+    }
+
+    @FunctionalInterface
+    private interface StatementBinder {
+        void bind(PreparedStatement statement) throws SQLException;
     }
 }

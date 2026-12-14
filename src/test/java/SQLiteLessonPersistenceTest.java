@@ -61,4 +61,36 @@ class SQLiteLessonPersistenceTest {
         assertEquals(List.of(1), persistence.findAllLessons().stream().map(Lesson::getId).toList());
         assertEquals("Збережена тема", persistence.findAllLessons().get(0).getTopic());
     }
+
+    @Test
+    void insertsUpdatesAndDeletesOnlyTheRequestedRows() {
+        persistence.insertLesson(new Lesson(1, "Перша тема"));
+        persistence.insertLesson(new Lesson(2, "Друга тема"));
+
+        assertEquals(true, persistence.updateLesson(1, "Оновлена тема"));
+        assertEquals(false, persistence.updateLesson(9, "Відсутня тема"));
+        assertEquals(true, persistence.deleteLesson(2));
+        assertEquals(false, persistence.deleteLesson(2));
+
+        assertEquals(List.of(1), persistence.findAllLessons().stream().map(Lesson::getId).toList());
+        assertEquals("Оновлена тема", persistence.findAllLessons().get(0).getTopic());
+    }
+
+    @Test
+    void rollsBackFailedSingleRowInsert() throws Exception {
+        persistence.insertLesson(new Lesson(1, "Збережена тема"));
+        try (Statement statement = connection.createStatement()) {
+            statement.executeUpdate("""
+                    CREATE TRIGGER reject_single_lesson BEFORE INSERT ON lessons
+                    WHEN NEW.topic = 'збій'
+                    BEGIN
+                        SELECT RAISE(ABORT, 'тестова помилка');
+                    END
+                    """);
+        }
+
+        assertThrows(LessonPersistenceException.class,
+                () -> persistence.insertLesson(new Lesson(2, "збій")));
+        assertEquals(List.of(1), persistence.findAllLessons().stream().map(Lesson::getId).toList());
+    }
 }

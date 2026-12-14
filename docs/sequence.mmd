@@ -1,47 +1,93 @@
 sequenceDiagram
-    participant app as "app: LanguageSchoolApp"
-    participant guice as "Guice Injector"
-    participant module as "module: LanguageSchoolModule"
-    participant learner as "learner: Learner"
-    participant methodologist as "methodologist: Methodologist"
-    participant course as "course: Course"
-    participant persistence as "persistence: LessonPersistence"
-    participant sqlite as "sqlite: SQLiteLessonPersistence"
-    participant teacher as "teacher: Teacher"
-    participant lesson as "lesson: Lesson"
-    participant videoService as "videoService: VideoConferenceService"
-    participant page as "page: StaticLessonsPage"
+    actor user as Користувач
+    participant browser as Сторінка index.html/script.js
+    box infrastructure
+        participant web as JavalinLanguageSchoolWebServer
+        participant webContract as LanguageSchoolWebServer
+        participant sqlite as SQLiteLessonPersistence
+        participant db as SQLite lessons
+    end
+    box controller
+        participant controller as LanguageSchoolController
+    end
+    box view
+        participant view as LanguageSchoolWebView
+    end
+    box model
+        participant course as Course
+        participant persistence as LessonPersistence
+    end
 
-    app->>app: відкрити target/languageschool.db
-    app->>guice: createInjector(module)
-    guice->>module: configure()
-    module-->>guice: LessonPersistence → SQLiteLessonPersistence; спільне Connection
-    app->>guice: getInstance(Course.class)
-    guice->>course: new Course(persistence)
-    guice->>sqlite: створити таблицю lessons
-    app->>guice: getInstance(LessonPersistence.class)
-    guice-->>app: persistence
-    app->>course: addLesson(заняття з додатним ID)
-    learner->>learner: takeInitialLevelTest()
-    learner->>learner: setLevel(level)
-    learner->>learner: getLevel()
-    methodologist->>methodologist: formGroupByLevel(learner)
-    methodologist->>course: addLearner(learner)
-    course-->>methodologist: слухача додано до курсу
-    teacher->>lesson: conduct()
-    lesson->>videoService: startConference("Початок заняття")
-    videoService-->>lesson: локальне консольне повідомлення
-    teacher->>teacher: checkHomework()
-    learner->>learner: takeFinalLevelTest()
-    app->>course: saveLessons()
-    course->>persistence: saveLessons(повний список)
-    persistence->>sqlite: замінити набір у транзакції
-    sqlite-->>persistence: commit / rollback
-    app->>persistence: findAllLessons()
-    persistence->>sqlite: SELECT id, topic
-    sqlite-->>persistence: прочитані заняття
-    persistence-->>app: список занять
-    app->>page: publish(прочитані заняття)
-    page->>page: записати тимчасовий UTF-8 файл
-    page->>page: атомарно перемістити до target/lessons.html
-    app->>app: закрити спільне JDBC-з’єднання
+    Note over web,db: Під час запуску Guice прив’язує інтерфейси; Course завантажує наявні заняття.
+    web->>webContract: start(controller, 8080)
+    web->>db: CREATE TABLE IF NOT EXISTS lessons
+    web-->>browser: статичні index.html, script.js, style.css
+
+    user->>browser: Відкрити сторінку
+    browser->>web: GET /api/languageschool
+    web->>controller: getLessons()
+    controller->>course: readLessons()
+    course->>persistence: findAllLessons()
+    persistence->>sqlite: SELECT id, topic FROM lessons
+    sqlite->>db: читання рядків
+    db-->>sqlite: список записів
+    sqlite-->>persistence: List<Lesson>
+    persistence-->>course: заняття
+    course-->>controller: LessonOperationResult
+    controller->>view: renderRead(result)
+    view-->>controller: HTTP 200 + JSON
+    controller-->>web: Response
+    web-->>browser: {"lessons":[...]}
+    browser-->>user: таблиця або «Занять ще немає»
+
+    opt Додавання заняття
+        user->>browser: Надіслати id і topic
+        browser->>web: POST /api/languageschool + JSON
+        web->>controller: addLesson(id, topic)
+        controller->>course: addLesson(new Lesson(id, topic))
+        course->>persistence: insertLesson(lesson)
+        persistence->>sqlite: параметризований INSERT у транзакції
+        sqlite->>db: INSERT / COMMIT або ROLLBACK
+        db-->>sqlite: результат операції
+        sqlite-->>course: успіх або помилка
+        course-->>controller: LessonOperationResult
+        controller->>view: renderAdded(result)
+        view-->>web: HTTP 201 або відмова
+        web-->>browser: JSON-відповідь
+        browser->>web: GET /api/languageschool
+        web-->>browser: актуальний список занять
+    end
+
+    opt Виправлення заняття
+        user->>browser: Змінити тему (id лише для читання)
+        browser->>web: PUT /api/languageschool/{id} + JSON
+        web->>controller: updateLesson(routeId, bodyId, topic)
+        controller->>course: updateLesson(id, new Lesson(id, topic))
+        course->>persistence: updateLesson(id, topic)
+        persistence->>sqlite: параметризований UPDATE у транзакції
+        sqlite->>db: UPDATE / COMMIT або ROLLBACK
+        course-->>controller: LessonOperationResult
+        controller->>view: renderUpdated(result)
+        view-->>controller: HTTP 200 або відмова
+        controller-->>web: Response
+        web-->>browser: JSON-відповідь
+        browser->>web: GET /api/languageschool після успіху
+    end
+
+    opt Видалення заняття
+        user->>browser: Підтвердити видалення одного рядка
+        browser->>web: DELETE /api/languageschool/{id}
+        web->>controller: deleteLesson(id)
+        controller->>course: deleteLesson(id)
+        course->>persistence: deleteLesson(id)
+        persistence->>sqlite: параметризований DELETE у транзакції
+        sqlite->>db: DELETE одного id / COMMIT або ROLLBACK
+        course-->>controller: LessonOperationResult
+        controller->>view: renderDeleted(result)
+        view-->>controller: HTTP 200 або відмова
+        controller-->>web: Response
+        web-->>browser: JSON-відповідь
+        browser->>web: GET /api/languageschool після успіху
+    end
+
+    Note over browser,web: У разі відмови сторінка показує червоне повідомлення й не змінює таблицю.

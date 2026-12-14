@@ -1,0 +1,55 @@
+@startuml
+left to right direction
+
+actor "Користувач" as user
+node "Застосунок онлайн-школи\nJavalin, порт 8080" as app {
+  package "view" {
+    component "LanguageSchoolWebView" as view
+  }
+  package "controller" {
+    component "LanguageSchoolController" as controller
+  }
+  package "model" {
+    component "Course" as course
+    component "Lesson" as lesson
+    component "LessonOperationResult" as result
+    interface "LessonPersistence" as persistence
+  }
+  package "infrastructure" {
+    interface "LanguageSchoolWebServer" as webContract
+    component "JavalinLanguageSchoolWebServer\n(Javalin + Jackson)" as webAdapter
+    component "SQLiteLessonPersistence" as sqliteAdapter
+    component "LanguageSchoolModule\n(Guice bindings)" as module
+    component "LanguageSchoolApp" as appMain
+  }
+}
+database "SQLite\nlessons(id, topic)" as db
+
+user --> webAdapter : HTTP / JSON
+webAdapter ..|> webContract : реалізує
+webAdapter --> controller : маршрутизує
+controller --> course : викликає CRUD
+controller --> view : запит відображення
+view --> result : читає результат
+course *-- lesson : композиція
+course --> persistence : залежить від інтерфейсу
+sqliteAdapter ..|> persistence : реалізує
+sqliteAdapter --> db : JDBC / SQL
+module ..> persistence : прив’язує до SQLiteLessonPersistence
+module ..> webContract : прив’язує до JavalinLanguageSchoolWebServer
+appMain --> module : створює Injector
+appMain --> webContract : запускає на 8080
+
+note right of controller
+Контролер не має SQL
+і залежності від Javalin.
+end note
+note right of course
+Модель перевіряє правила предметної
+області та не повертає HTTP-коди.
+end note
+note bottom of view
+Вигляд перетворює результат моделі
+на HTTP-статус і JSON-дані.
+end note
+@enduml

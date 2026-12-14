@@ -11,6 +11,10 @@ public class Lesson {
         this(1, topic, videoConferenceService);
     }
 
+    public Lesson(int id, String topic) {
+        this(id, topic, null);
+    }
+
     public Lesson(int id, String topic, VideoConferenceService videoConferenceService) {
         if (id <= 0) {
             throw new IllegalArgumentException("Ідентифікатор заняття має бути додатним числом.");

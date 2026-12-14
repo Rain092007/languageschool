@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Онлайн-школа мов — заняття</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/script.js" defer></script>
+</head>
+<body>
+<main class="page">
+    <header class="page-header">
+        <p class="eyebrow">Онлайн-школа мов</p>
+        <h1>Заняття курсу</h1>
+    </header>
+
+    <section class="panel" aria-labelledby="lessons-heading">
+        <div class="section-heading">
+            <h2 id="lessons-heading">Перелік занять</h2>
+        </div>
+        <div id="server-message" class="message" role="status" aria-live="polite"></div>
+        <p id="empty-state" class="empty-state" hidden>Занять ще немає</p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Тема</th>
+                    <th scope="col"><span class="visually-hidden">Дії</span></th>
+                </tr>
+                </thead>
+                <tbody id="lesson-rows"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel" aria-labelledby="form-heading">
+        <h2 id="form-heading">Додати заняття</h2>
+        <form id="lesson-form">
+            <label for="lesson-id">ID</label>
+            <input id="lesson-id" name="id" type="number" min="1" required>
+            <label for="lesson-topic">Тема</label>
+            <input id="lesson-topic" name="topic" type="text" required>
+            <div class="form-actions">
+                <button id="submit-button" type="submit">Додати</button>
+                <button id="cancel-edit" class="secondary-button" type="button" hidden>Скасувати</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

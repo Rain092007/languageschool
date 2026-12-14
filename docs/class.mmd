@@ -1,143 +1,96 @@
 classDiagram
-    class Participant["Учасник школи"] {
-        <<abstract>>
-        #name: String
-        #Participant(name: String)
-        +getRoleName(): String*
-        +getDisplayName(): String
+    namespace view {
+        class LanguageSchoolWebView {
+            +renderRead(result): Response
+            +renderAdded(result): Response
+            +renderUpdated(result): Response
+            +renderDeleted(result): Response
+            +renderFailure(message, failureType): Response
+        }
+        class Response {
+            +statusCode: int
+            +body: Object
+        }
     }
 
-    class Learner["Слухач"] {
-        -level: String
-        +Learner()
-        +Learner(name: String)
-        +takeInitialLevelTest(): void
-        +takeFinalLevelTest(): void
-        +getLevel(): String
-        +setLevel(level: String): void
-        +getRoleName(): String
+    namespace controller {
+        class LanguageSchoolController {
+            -course: Course
+            -webView: LanguageSchoolWebView
+            +getLessons(): Response
+            +addLesson(id, topic): Response
+            +updateLesson(routeId, bodyId, topic): Response
+            +deleteLesson(id): Response
+        }
     }
 
-    class Teacher["Викладач"] {
-        -level: String
-        +Teacher()
-        +Teacher(name: String)
-        +conductLesson(lesson: Lesson): void
-        +checkHomework(): void
-        +getLevel(): String
-        +setLevel(level: String): void
-        +getRoleName(): String
+    namespace model {
+        class Course {
+            -title: String
+            -level: String
+            -lessonPersistence: LessonPersistence
+            -lessons: List~Lesson~
+            +readLessons(): LessonOperationResult
+            +addLesson(lesson): LessonOperationResult
+            +updateLesson(id, lesson): LessonOperationResult
+            +deleteLesson(id): LessonOperationResult
+        }
+        class Lesson {
+            -id: int
+            -topic: String
+            +Lesson(id, topic)
+            +getId(): int
+            +getTopic(): String
+        }
+        class LessonOperationResult {
+            +successful: boolean
+            +data: Object
+            +message: String
+            +failureType: FailureType
+        }
+        class LessonPersistence {
+            <<interface>>
+            +findAllLessons(): List~Lesson~
+            +insertLesson(lesson): void
+            +updateLesson(id, topic): boolean
+            +deleteLesson(id): boolean
+            +saveLessons(lessons): void
+        }
+        Course *-- "0..*" Lesson : композиція
+        Course ..> LessonPersistence : інверсія залежностей
     }
 
-    class Methodologist["Методист"] {
-        -level: String
-        -course: Course
-        +Methodologist()
-        +Methodologist(course: Course)
-        +Methodologist(name: String, course: Course)
-        +formGroupByLevel(learner: Learner): void
-        +setCourse(course: Course): void
-        +getLevel(): String
-        +setLevel(level: String): void
-        +getRoleName(): String
+    namespace infrastructure {
+        class LanguageSchoolWebServer {
+            <<interface>>
+            +start(controller, port): void
+        }
+        class JavalinLanguageSchoolWebServer {
+            -objectMapper: ObjectMapper
+            +start(controller, port): void
+        }
+        class SQLiteLessonPersistence {
+            -connection: Connection
+            +findAllLessons(): List~Lesson~
+            +insertLesson(lesson): void
+            +updateLesson(id, topic): boolean
+            +deleteLesson(id): boolean
+            +saveLessons(lessons): void
+        }
+        class LanguageSchoolModule
+        class LanguageSchoolApp
+        class SQLiteDatabase["SQLite: lessons"]
+        JavalinLanguageSchoolWebServer ..|> LanguageSchoolWebServer : реалізація
+        SQLiteLessonPersistence ..|> LessonPersistence : реалізація
+        SQLiteLessonPersistence --> SQLiteDatabase : JDBC
+        LanguageSchoolModule ..> LanguageSchoolWebServer : Guice binding
+        LanguageSchoolModule ..> LessonPersistence : Guice binding
+        LanguageSchoolApp ..> LanguageSchoolModule : створює Injector
     }
 
-    class ILanguageLevel["ІРівеньВолодіння"] {
-        <<interface>>
-        +getLevel(): String
-        +setLevel(level: String): void
-    }
-
-    class Course["Курс"] {
-        -title: String
-        -level: String
-        -lessonPersistence: LessonPersistence
-        -lessons: List<Lesson>
-        -learners: List<Learner>
-        +Course(lessonPersistence: LessonPersistence)
-        +Course(title: String, level: String, lessonPersistence: LessonPersistence)
-        +addLesson(lesson: Lesson): void
-        +addLearner(learner: Learner): void
-        +saveLessons(): void
-        +getTitle(): String
-        +getLevel(): String
-        +getLessons(): List<Lesson>
-        +getLearners(): List<Learner>
-    }
-
-    class Lesson["Заняття"] {
-        -id: int
-        -topic: String
-        -videoConferenceService: VideoConferenceService
-        +Lesson(service: VideoConferenceService)
-        +Lesson(topic: String, service: VideoConferenceService)
-        +Lesson(id: int, topic: String, service: VideoConferenceService)
-        +getId(): int
-        +getTopic(): String
-        +setVideoConferenceService(service: VideoConferenceService): void
-        +conduct(): void
-    }
-
-    class LessonPersistence["Збереження занять"] {
-        <<interface>>
-        +saveLessons(lessons: List<Lesson>): void
-        +findAllLessons(): List<Lesson>
-    }
-
-    class SQLiteLessonPersistence["Збереження занять SQLite"] {
-        -connection: Connection
-        +SQLiteLessonPersistence(connection: Connection)
-        +saveLessons(lessons: List<Lesson>): void
-        +findAllLessons(): List<Lesson>
-    }
-
-    class StaticLessonsPage["HTML-сторінка занять"] {
-        -outputPath: Path
-        +publish(lessons: List<Lesson>): void
-    }
-
-    class LanguageSchoolModule["Модуль Guice"] {
-        #configure(): void
-    }
-
-    class VideoConferenceService["Сервіс відеоконференцій"] {
-        +VideoConferenceService()
-        +startConference(): void
-        +startConference(message: String): void
-    }
-
-    class LanguageSchoolApp["Застосунок онлайн-школи"] {
-        +main(args: String[]): void
-    }
-
-    Learner --|> Participant : успадкування
-    Teacher --|> Participant : успадкування
-    Methodologist --|> Participant : успадкування
-    Learner ..|> ILanguageLevel : реалізація
-    Teacher ..|> ILanguageLevel : реалізація
-    Methodologist ..|> ILanguageLevel : реалізація
-    Course *-- Lesson : композиція
-    Course ..> LessonPersistence : constructor injection
-    LessonPersistence <|.. SQLiteLessonPersistence : реалізація
-    SQLiteLessonPersistence ..> Connection : використовує спільне з’єднання
-    StaticLessonsPage ..> Lesson : формує таблицю
-    Course o-- Learner : агрегація слухачів курсу
-    Methodologist --> Learner : визначає рівень і формує групу
-    Methodologist --> Course : формує групу на курсі
-    Teacher --> Lesson : проводить
-    Lesson ..> VideoConferenceService : залежність через constructor/setter
-    LanguageSchoolApp ..> Learner : створює
-    LanguageSchoolApp ..> Course : створює
-    LanguageSchoolApp ..> Methodologist : координує
-    LanguageSchoolApp ..> Teacher : координує
-    LanguageSchoolApp ..> VideoConferenceService : створює
-    LanguageSchoolApp ..> Lesson : додає до курсу
-    LanguageSchoolApp ..> LanguageSchoolModule : конфігурує Guice
-    LanguageSchoolApp ..> StaticLessonsPage : публікує HTML
-
-    note for Participant "getDisplayName(): String — фінальний метод (final). getRoleName(): String* — абстрактний метод; ролі його перевизначають."
-    note for ILanguageLevel "getLevel() і setLevel(level) реалізують Learner, Teacher та Methodologist."
-    note for VideoConferenceService "startConference() і startConference(message) — перевантаження."
-
-%% Зовнішня дія сервісу обмежена локальним консольним повідомленням без мережевих викликів.
-%% Кожен клас має одну відповідальність; сервіс не виконує мережевих викликів.
+    class Browser["Вебсторінка"]
+    Browser --> LanguageSchoolWebServer : HTTP / JSON
+    LanguageSchoolWebServer --> LanguageSchoolController : маршрутизує запит
+    LanguageSchoolController --> Course : викликає модель
+    LanguageSchoolController --> LanguageSchoolWebView : перетворює результат
+    LanguageSchoolWebView --> LanguageSchoolWebServer : код і тіло відповіді
