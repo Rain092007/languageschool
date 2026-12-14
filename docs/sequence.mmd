@@ -18,7 +18,7 @@ sequenceDiagram
         participant persistence as LessonPersistence
     end
 
-    Note over web,db: Під час запуску Guice прив’язує інтерфейси; Course завантажує наявні заняття.
+    Note over web,db: Під час запуску Guice прив’язує інтерфейси, Course завантажує наявні заняття.
     web->>webContract: start(controller, 8080)
     web->>db: CREATE TABLE IF NOT EXISTS lessons
     web-->>browser: статичні index.html, script.js, style.css
