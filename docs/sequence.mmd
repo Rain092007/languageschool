@@ -15,7 +15,7 @@ sequenceDiagram
     app->>app: відкрити target/languageschool.db
     app->>guice: createInjector(module)
     guice->>module: configure()
-    module-->>guice: LessonPersistence → SQLiteLessonPersistence; спільне Connection
+    module-->>guice: LessonPersistence → SQLiteLessonPersistence, спільне Connection
     app->>guice: getInstance(Course.class)
     guice->>course: new Course(persistence)
     guice->>sqlite: створити таблицю lessons
