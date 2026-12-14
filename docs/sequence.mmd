@@ -7,6 +7,8 @@ sequenceDiagram
     participant videoService as "videoService: VideoConferenceService"
 
     learner->>learner: takeInitialLevelTest()
+    learner->>learner: setLevel(level)
+    learner->>learner: getLevel()
     methodologist->>methodologist: formGroupByLevel(learner)
     methodologist->>course: addLearner(learner)
     course-->>methodologist: слухача додано до курсу

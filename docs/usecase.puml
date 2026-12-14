@@ -18,7 +18,12 @@ Teacher --> UC_LessonAndHomework
 Learner --> UC_FinalTest
 
 note bottom of UC_FormGroup
-  Групу формують за визначеним рівнем.
+  Методист визначає рівень слухача через ILanguageLevel
+  та додає його до відповідного курсу.
+end note
+note bottom of UC_InitialTest
+  Рівень слухача читається й оновлюється через getLevel()
+  та setLevel(level) інтерфейсу ILanguageLevel.
 end note
 note bottom of UC_LessonAndHomework
   Заняття і перевірка домашнього завдання

@@ -1,8 +1,9 @@
 classDiagram
     class Participant["Учасник школи"] {
         <<abstract>>
+        +name: String
         +Participant()
-        +getRoleName(): String
+        +getRoleName(): String*
         +getDisplayName(): String
     }
 
@@ -10,6 +11,8 @@ classDiagram
         +Learner()
         +takeInitialLevelTest(): void
         +takeFinalLevelTest(): void
+        +getLevel(): String
+        +setLevel(level: String): void
         +getRoleName(): String
     }
 
@@ -17,26 +20,35 @@ classDiagram
         +Teacher()
         +conductLesson(lesson: Lesson): void
         +checkHomework(): void
+        +getLevel(): String
+        +setLevel(level: String): void
         +getRoleName(): String
     }
 
     class Methodologist["Методист"] {
         +Methodologist()
         +formGroupByLevel(learner: Learner): void
+        +getLevel(): String
+        +setLevel(level: String): void
         +getRoleName(): String
     }
 
     class ILanguageLevel["ІРівеньВолодіння"] {
         <<interface>>
+        +getLevel(): String
+        +setLevel(level: String): void
     }
 
     class Course["Курс"] {
+        +title: String
+        +level: String
         +Course()
         +addLesson(lesson: Lesson): void
         +addLearner(learner: Learner): void
     }
 
     class Lesson["Заняття"] {
+        +topic: String
         +Lesson(service: VideoConferenceService)
         +setVideoConferenceService(service: VideoConferenceService): void
         +conduct(): void
@@ -56,10 +68,13 @@ classDiagram
     Methodologist ..|> ILanguageLevel : реалізація
     Course *-- Lesson : композиція
     Course o-- Learner : агрегація слухачів курсу
+    Methodologist --> Learner : визначає рівень і формує групу
+    Methodologist --> Course : формує групу на курсі
     Teacher --> Lesson : проводить
     Lesson ..> VideoConferenceService : залежність через constructor/setter
 
-    note for Participant "getDisplayName() — фінальний метод; getRoleName() перевизначають ролі."
+    note for Participant "getDisplayName(): String — фінальний метод (final). getRoleName(): String* — абстрактний метод; ролі його перевизначають."
+    note for ILanguageLevel "getLevel() і setLevel(level) реалізують Learner, Teacher та Methodologist."
     note for VideoConferenceService "startConference() і startConference(message) — перевантаження."
 
 %% Зовнішня дія сервісу обмежена локальним консольним повідомленням без мережевих викликів.

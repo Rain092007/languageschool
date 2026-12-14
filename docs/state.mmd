@@ -2,10 +2,10 @@ stateDiagram-v2
     [*] --> InitialLevelTest : початок навчання
     InitialLevelTest : Початкове тестування
 
-    InitialLevelTest --> GroupFormation : рівень визначено
+    InitialLevelTest --> GroupFormation : рівень визначено (setLevel)
     GroupFormation : Формування групи методистом
 
-    GroupFormation --> Learning : групу сформовано
+    GroupFormation --> Learning : слухача додано до курсу
     Learning : Навчання за курсом
 
     Learning --> Lesson : проведення заняття
