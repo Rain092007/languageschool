@@ -1,1 +1,3 @@
-{"feature_directory":"specs/002-java-language-school-prototype"}
+{
+  "feature_directory": "specs/003-maven-guice-sqlite"
+}
