@@ -1,0 +1,17 @@
+stateDiagram-v2
+    [*] --> InitialLevelTest : початок навчання
+    InitialLevelTest : Початкове тестування
+
+    InitialLevelTest --> GroupFormation : рівень визначено
+    GroupFormation : Формування групи методистом
+
+    GroupFormation --> Learning : групу сформовано
+    Learning : Навчання за курсом
+
+    Learning --> Lesson : проведення заняття
+    Lesson : Заняття
+    Lesson --> Learning : заняття завершено
+
+    Learning --> FinalLevelTest : навчальний цикл завершено
+    FinalLevelTest : Підсумкове тестування
+    FinalLevelTest --> [*] : тест завершено

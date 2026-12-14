@@ -1,0 +1,66 @@
+classDiagram
+    class Participant["Учасник школи"] {
+        <<abstract>>
+        +Participant()
+        +getRoleName(): String
+        +getDisplayName(): String
+    }
+
+    class Learner["Слухач"] {
+        +Learner()
+        +takeInitialLevelTest(): void
+        +takeFinalLevelTest(): void
+        +getRoleName(): String
+    }
+
+    class Teacher["Викладач"] {
+        +Teacher()
+        +conductLesson(lesson: Lesson): void
+        +checkHomework(): void
+        +getRoleName(): String
+    }
+
+    class Methodologist["Методист"] {
+        +Methodologist()
+        +formGroupByLevel(learner: Learner): void
+        +getRoleName(): String
+    }
+
+    class ILanguageLevel["ІРівеньВолодіння"] {
+        <<interface>>
+    }
+
+    class Course["Курс"] {
+        +Course()
+        +addLesson(lesson: Lesson): void
+        +addLearner(learner: Learner): void
+    }
+
+    class Lesson["Заняття"] {
+        +Lesson(service: VideoConferenceService)
+        +setVideoConferenceService(service: VideoConferenceService): void
+        +conduct(): void
+    }
+
+    class VideoConferenceService["Сервіс відеоконференцій"] {
+        +VideoConferenceService()
+        +startConference(): void
+        +startConference(message: String): void
+    }
+
+    Learner --|> Participant : успадкування
+    Teacher --|> Participant : успадкування
+    Methodologist --|> Participant : успадкування
+    Learner ..|> ILanguageLevel : реалізація
+    Teacher ..|> ILanguageLevel : реалізація
+    Methodologist ..|> ILanguageLevel : реалізація
+    Course *-- Lesson : композиція
+    Course o-- Learner : агрегація слухачів курсу
+    Teacher --> Lesson : проводить
+    Lesson ..> VideoConferenceService : залежність через constructor/setter
+
+    note for Participant "getDisplayName() — фінальний метод; getRoleName() перевизначають ролі."
+    note for VideoConferenceService "startConference() і startConference(message) — перевантаження."
+
+%% Зовнішня дія сервісу обмежена локальним консольним повідомленням без мережевих викликів.
+%% Кожен клас має одну відповідальність; сервіс не виконує мережевих викликів.

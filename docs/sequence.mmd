@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant learner as "learner: Learner"
+    participant methodologist as "methodologist: Methodologist"
+    participant course as "course: Course"
+    participant teacher as "teacher: Teacher"
+    participant lesson as "lesson: Lesson"
+    participant videoService as "videoService: VideoConferenceService"
+
+    learner->>learner: takeInitialLevelTest()
+    methodologist->>methodologist: formGroupByLevel(learner)
+    methodologist->>course: addLearner(learner)
+    course-->>methodologist: слухача додано до курсу
+    teacher->>lesson: conduct()
+    lesson->>videoService: startConference("Початок заняття")
+    videoService-->>lesson: локальне консольне повідомлення
+    teacher->>teacher: checkHomework()
+    learner->>learner: takeFinalLevelTest()

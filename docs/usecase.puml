@@ -1,0 +1,27 @@
+@startuml
+left to right direction
+
+actor "Слухач" as Learner
+actor "Викладач" as Teacher
+actor "Методист" as Methodologist
+
+rectangle "Онлайн-школа мов" {
+  usecase "Пройти тест\nна визначення рівня" as UC_InitialTest
+  usecase "Сформувати групу\nза рівнем" as UC_FormGroup
+  usecase "Провести заняття\nта перевірити домашнє завдання" as UC_LessonAndHomework
+  usecase "Скласти підсумковий\nтест рівня" as UC_FinalTest
+}
+
+Learner --> UC_InitialTest
+Methodologist --> UC_FormGroup
+Teacher --> UC_LessonAndHomework
+Learner --> UC_FinalTest
+
+note bottom of UC_FormGroup
+  Групу формують за визначеним рівнем.
+end note
+note bottom of UC_LessonAndHomework
+  Заняття і перевірка домашнього завдання
+  відображені в одному сценарії викладача.
+end note
+@enduml
