@@ -51,12 +51,14 @@ classDiagram
     class Course["Курс"] {
         -title: String
         -level: String
+        -lessonPersistence: LessonPersistence
         -lessons: List<Lesson>
         -learners: List<Learner>
-        +Course()
-        +Course(title: String, level: String)
+        +Course(lessonPersistence: LessonPersistence)
+        +Course(title: String, level: String, lessonPersistence: LessonPersistence)
         +addLesson(lesson: Lesson): void
         +addLearner(learner: Learner): void
+        +saveLessons(): void
         +getTitle(): String
         +getLevel(): String
         +getLessons(): List<Lesson>
@@ -64,12 +66,38 @@ classDiagram
     }
 
     class Lesson["Заняття"] {
+        -id: int
         -topic: String
         -videoConferenceService: VideoConferenceService
         +Lesson(service: VideoConferenceService)
         +Lesson(topic: String, service: VideoConferenceService)
+        +Lesson(id: int, topic: String, service: VideoConferenceService)
+        +getId(): int
+        +getTopic(): String
         +setVideoConferenceService(service: VideoConferenceService): void
         +conduct(): void
+    }
+
+    class LessonPersistence["Збереження занять"] {
+        <<interface>>
+        +saveLessons(lessons: List<Lesson>): void
+        +findAllLessons(): List<Lesson>
+    }
+
+    class SQLiteLessonPersistence["Збереження занять SQLite"] {
+        -connection: Connection
+        +SQLiteLessonPersistence(connection: Connection)
+        +saveLessons(lessons: List<Lesson>): void
+        +findAllLessons(): List<Lesson>
+    }
+
+    class StaticLessonsPage["HTML-сторінка занять"] {
+        -outputPath: Path
+        +publish(lessons: List<Lesson>): void
+    }
+
+    class LanguageSchoolModule["Модуль Guice"] {
+        #configure(): void
     }
 
     class VideoConferenceService["Сервіс відеоконференцій"] {
@@ -89,6 +117,10 @@ classDiagram
     Teacher ..|> ILanguageLevel : реалізація
     Methodologist ..|> ILanguageLevel : реалізація
     Course *-- Lesson : композиція
+    Course ..> LessonPersistence : constructor injection
+    LessonPersistence <|.. SQLiteLessonPersistence : реалізація
+    SQLiteLessonPersistence ..> Connection : використовує спільне з’єднання
+    StaticLessonsPage ..> Lesson : формує таблицю
     Course o-- Learner : агрегація слухачів курсу
     Methodologist --> Learner : визначає рівень і формує групу
     Methodologist --> Course : формує групу на курсі
@@ -100,6 +132,8 @@ classDiagram
     LanguageSchoolApp ..> Teacher : координує
     LanguageSchoolApp ..> VideoConferenceService : створює
     LanguageSchoolApp ..> Lesson : додає до курсу
+    LanguageSchoolApp ..> LanguageSchoolModule : конфігурує Guice
+    LanguageSchoolApp ..> StaticLessonsPage : публікує HTML
 
     note for Participant "getDisplayName(): String — фінальний метод (final). getRoleName(): String* — абстрактний метод; ролі його перевизначають."
     note for ILanguageLevel "getLevel() і setLevel(level) реалізують Learner, Teacher та Methodologist."

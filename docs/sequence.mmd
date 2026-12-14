@@ -1,11 +1,27 @@
 sequenceDiagram
+    participant app as "app: LanguageSchoolApp"
+    participant guice as "Guice Injector"
+    participant module as "module: LanguageSchoolModule"
     participant learner as "learner: Learner"
     participant methodologist as "methodologist: Methodologist"
     participant course as "course: Course"
+    participant persistence as "persistence: LessonPersistence"
+    participant sqlite as "sqlite: SQLiteLessonPersistence"
     participant teacher as "teacher: Teacher"
     participant lesson as "lesson: Lesson"
     participant videoService as "videoService: VideoConferenceService"
+    participant page as "page: StaticLessonsPage"
 
+    app->>app: відкрити target/languageschool.db
+    app->>guice: createInjector(module)
+    guice->>module: configure()
+    module-->>guice: LessonPersistence → SQLiteLessonPersistence; спільне Connection
+    app->>guice: getInstance(Course.class)
+    guice->>course: new Course(persistence)
+    guice->>sqlite: створити таблицю lessons
+    app->>guice: getInstance(LessonPersistence.class)
+    guice-->>app: persistence
+    app->>course: addLesson(заняття з додатним ID)
     learner->>learner: takeInitialLevelTest()
     learner->>learner: setLevel(level)
     learner->>learner: getLevel()
@@ -17,3 +33,15 @@ sequenceDiagram
     videoService-->>lesson: локальне консольне повідомлення
     teacher->>teacher: checkHomework()
     learner->>learner: takeFinalLevelTest()
+    app->>course: saveLessons()
+    course->>persistence: saveLessons(повний список)
+    persistence->>sqlite: замінити набір у транзакції
+    sqlite-->>persistence: commit / rollback
+    app->>persistence: findAllLessons()
+    persistence->>sqlite: SELECT id, topic
+    sqlite-->>persistence: прочитані заняття
+    persistence-->>app: список занять
+    app->>page: publish(прочитані заняття)
+    page->>page: записати тимчасовий UTF-8 файл
+    page->>page: атомарно перемістити до target/lessons.html
+    app->>app: закрити спільне JDBC-з’єднання
